@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Otter · wine bar</title>
+<style>
+  /* ===== Font: Ye Display (put the files in assets/fonts/) ===== */
+  @font-face{
+    font-family:"Otter Display";
+    src:url("assets/fonts/YeDisplay.woff2") format("woff2"),
+        url("assets/fonts/YeDisplay.otf") format("opentype"),
+        url("assets/fonts/YeDisplay.ttf") format("truetype");
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+  }
+  :root{
+    --brown:#4a3535;
+    --cream:#f5ecd7;
+    --display:"Otter Display","Abril Fatface","Playfair Display",Georgia,serif;
+    --body:"Otter Display",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--brown);overflow-x:hidden;background:#fff}
+  section{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:8vh 7vw;background-size:cover;background-position:center}
+  p{font-size:clamp(1rem,1.7vw,1.5rem);line-height:1.25;max-width:42ch}
+  h2{font-family:var(--display);font-weight:400;font-size:clamp(3.5rem,11vw,10rem);line-height:.95}
+
+  /* nav */
+  nav{position:fixed;top:0;right:0;z-index:20;display:flex;gap:2rem;padding:1.5rem 7vw;font-size:clamp(.9rem,1.5vw,1.3rem)}
+  nav a{color:var(--brown);text-decoration:none}
+  nav a:hover,nav a:focus-visible{text-decoration:underline;outline:none}
+  nav.light a{color:var(--cream)}
+
+  /* HOME: moving water */
+  #home{align-items:center;text-align:center;overflow:hidden;background:#6f9a9a}
+  .water{position:absolute;inset:-4%;background:url("assets/water.jpg") center/cover,#6f9a9a;filter:url(#ripple)}
+  .logo-wrap{position:relative;line-height:0}
+  .logo-img{width:min(48vw,620px);height:auto}
+
+  /* ABOUT */
+  #about{background-image:url("assets/tiles.jpg");background-color:#eee;align-items:flex-end}
+  #about h2{align-self:flex-end}
+  #about p{align-self:flex-start;margin-top:3vh;max-width:48ch;color:#111}
+
+  /* MENU */
+  #menu{background-image:url("assets/wood.jpg");background-color:#5a3a2a;color:var(--cream)}
+  #menu h2{color:var(--cream)}
+  #menu p{margin-top:3vh;max-width:30ch}
+
+  /* BOOKING */
+  #booking{background-image:url("assets/glass-block.jpg");background-color:#7c8a99;color:var(--cream);align-items:flex-end;text-align:left}
+  #booking h2{align-self:flex-end}
+  #booking p{align-self:flex-end;margin-top:3vh;max-width:36ch;margin-right:7vw}
+
+  /* scroll‑driven items (JS sets transform + opacity) */
+  .item{position:absolute;z-index:5;pointer-events:none;will-change:transform,opacity;height:auto}
+  .glasses{top:-6%;left:5%;width:min(34vw,420px)}
+  .oysters{bottom:-12%;right:-4%;width:min(44vw,640px)}
+  .check{top:-4%;left:2%;width:min(36vw,460px)}
+  #menu .oysters{top:3%;bottom:auto}      /* oysters sit in the MENU section like your mockup */
+  #booking .check{top:-6%}
+  .item.placeholder{background:rgba(255,255,255,.35);border:2px dashed var(--brown);aspect-ratio:1;border-radius:50%}
+
+  /* FOOTER */
+  footer{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;padding:8vh 7vw;text-align:center;
+    background:url("assets/paper.jpg") center/cover,#e9e8e6;color:var(--brown)}
+  footer .tagline{font-size:clamp(1.3rem,2.4vw,2rem)}
+  footer .mascot{width:min(70vw,640px);height:auto}
+  footer .follow{font-size:clamp(1.1rem,1.8vw,1.5rem)}
+  .social{display:flex;gap:clamp(2rem,6vw,5rem);list-style:none;margin-top:2vh}
+  .social a{color:var(--brown);display:block;width:clamp(2.6rem,4.4vw,3.6rem);transition:transform .25s}
+  .social a:hover,.social a:focus-visible{transform:scale(1.12) rotate(-6deg);outline:none}
+  .social svg{width:100%;height:auto;display:block}
+
+  /* MUSIC TOGGLE */
+  .music{position:fixed;right:1.2rem;bottom:1.2rem;z-index:30;width:3rem;height:3rem;border-radius:50%;border:2px solid var(--brown);
+    background:rgba(245,236,215,.9);color:var(--brown);cursor:pointer;display:grid;place-items:center}
+  .music:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+  .music svg{width:1.4rem;height:1.4rem}
+  .music .off{display:none}
+  .music[aria-pressed="false"] .on{display:none}
+  .music[aria-pressed="false"] .off{display:block}
+
+  @media (max-width:700px){
+    nav{gap:1rem}
+    #about,#booking{align-items:flex-start}
+    .oysters{width:70vw}
+  }
+  @media (prefers-reduced-motion:reduce){ .water{filter:none} }
+</style>
+</head>
+<body>
+
+<!-- SVG filter: animated displacement = rippling water -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="3" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<nav id="nav">
+  <a href="#home">HOME</a>
+  <a href="#booking">BOOKING</a>
+  <a href="#menu">WINE SELECTION</a>
+</nav>
+
+<section id="home">
+  <div class="water"></div>
+  <h1 class="logo-wrap">
+    <img class="logo-img" src="assets/TheOtter_Logo.png" alt="The Otter wine bar">
+  </h1>
+</section>
+
+<section id="about">
+  <img class="item glasses" data-dir="-1" data-x="55" data-y="-10" data-rot="-70" src="assets/glasses.png" alt="Four glasses of wine seen from above">
+  <h2>ABOUT US</h2>
+  <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat.</p>
+</section>
+
+<section id="menu">
+  <img class="item oysters" data-dir="1" data-x="55" data-y="10" data-rot="80" src="assets/oysters.png" alt="Platter of oysters on ice with lemon">
+  <h2>MENU</h2>
+  <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</p>
+</section>
+
+<section id="booking">
+  <img class="item check" data-dir="-1" data-x="55" data-y="10" data-rot="-60" src="assets/guest_check.png" alt="Guest check pad">
+  <h2>Booking</h2>
+  <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</p>
+</section>
+
+<footer>
+  <p class="tagline">make memories</p>
+  <img class="mascot" src="assets/TheOtter_Mascot.png" alt="Sea otter floating on its back">
+  <p class="follow">Follow us</p>
+  <ul class="social">
+    <li><a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="The Otter on Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a></li>
+    <li><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="The Otter on Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg></a></li>
+    <li><a href="https://x.com/" target="_blank" rel="noopener" aria-label="The Otter on X">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li>
+  </ul>
+</footer>
+
+<audio id="bgm" src="assets/music.mp3" loop preload="auto"></audio>
+<button class="music" id="musicBtn" aria-pressed="false" aria-label="Toggle background music">
+  <svg class="on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+</button>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* 1. Water: slowly drift the noise so the surface keeps moving */
+  const turb = document.getElementById("turb");
+  if (turb && !reduce) {
+    const t0 = performance.now();
+    (function tick(now) {
+      const t = (now - t0) / 1000;
+      const fx = 0.008 + Math.sin(t * 0.35) * 0.0025;
+      const fy = 0.012 + Math.cos(t * 0.28) * 0.003;
+      turb.setAttribute("baseFrequency", fx.toFixed(5) + " " + fy.toFixed(5));
+      requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  /* 2. Items enter rotating when their section is on screen,
+        and leave the same way when you scroll away (either direction) */
+  const items = [...document.querySelectorAll(".item")];
+  const nav = document.getElementById("nav");
+  const ease = e => 1 - Math.pow(1 - e, 3);
+
+  function update() {
+    const vh = innerHeight;
+    items.forEach(el => {
+      const r = el.closest("section").getBoundingClientRect();
+      const d = (r.top + r.height / 2 - vh / 2) / vh;            // 0 = section centred
+      const e = ease(Math.min(1, Math.max(0, (Math.abs(d) - 0.2) / 0.55)));
+      const dir = +el.dataset.dir, x = +el.dataset.x, y = +el.dataset.y, rot = +el.dataset.rot;
+      el.style.transform =
+        `translate(${dir * e * x}vw, ${(d < 0 ? -1 : 1) * e * Math.abs(y)}vh) rotate(${e * rot}deg)`;
+      el.style.opacity = 1 - e * 0.9;
+    });
+
+    // nav turns cream over dark sections
+    const mid = vh * 0.1;
+    const dark = ["menu", "booking"].some(id => {
+      const b = document.getElementById(id).getBoundingClientRect();
+      return b.top <= mid && b.bottom >= mid;
+    });
+    nav.classList.toggle("light", dark);
+  }
+
+  addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+  addEventListener("resize", update);
+  update();
+
+  /* 3. Background music.
+        Browsers block sound until the visitor interacts, so it starts on the
+        first click/tap/key press, and the button toggles it afterwards. */
+  const bgm = document.getElementById("bgm");
+  const btn = document.getElementById("musicBtn");
+  bgm.volume = 0.35;
+  let userMuted = false;
+
+  const setState = on => btn.setAttribute("aria-pressed", on ? "true" : "false");
+  const play = () => bgm.play().then(() => setState(true)).catch(() => setState(false));
+
+  ["pointerdown", "keydown"].forEach(ev =>
+    addEventListener(ev, function first(e) {
+      if (btn.contains(e.target) || userMuted) return;
+      play();
+      removeEventListener(ev, first);
+    })
+  );
+
+  btn.addEventListener("click", () => {
+    if (bgm.paused) { userMuted = false; play(); }
+    else { userMuted = true; bgm.pause(); setState(false); }
+  });
+})();
+</script>
+</body>
+</html>
