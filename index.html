@@ -91,6 +91,9 @@
   }
   @media (prefers-reduced-motion:reduce){ .water{filter:none} }
 </style>
+<link rel="stylesheet" href="bar.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="booking.css">
 </head>
 <body>
 
@@ -105,7 +108,7 @@
 <nav id="nav">
   <a href="#home">HOME</a>
   <a href="#booking">BOOKING</a>
-  <a href="#menu">WINE SELECTION</a>
+  <a href="#home" id="barLink" aria-expanded="false">BAR</a>
 </nav>
 
 <section id="home">
@@ -124,7 +127,8 @@
 <section id="menu">
   <img class="item oysters" data-dir="1" data-x="55" data-y="10" data-rot="80" src="assets/oysters.png" alt="Platter of oysters on ice with lemon">
   <h2>MENU</h2>
-  <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</p>
+  <p>Our menu changes seasonal. We want to be able to offer fresh meal, able to have something for everyone and be able to be as casual as possible. 
+    To be able to people to have item to enjoy the wine pairing and enjoy the good company. </p>
 </section>
 
 <section id="booking">
@@ -226,5 +230,8 @@
   });
 })();
 </script>
+<script src="bar.js"></script>
+<script src="menu.js"></script>
+<script src="booking.js"></script>
 </body>
 </html>

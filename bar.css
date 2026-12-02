@@ -1,0 +1,57 @@
+/* ===== BAR: dim, drinks, hover labels, ticket ===== */
+
+/* background goes darker */
+#home .dim{position:absolute;inset:0;z-index:1;background:rgba(8,18,22,.5);opacity:0;pointer-events:none;transition:opacity .7s ease}
+#home.bar-open .dim{opacity:1}
+#home .logo-wrap{z-index:2}
+
+/* stage that holds the five drinks (positions are % of this box) */
+.bar-stage{position:absolute;z-index:3;left:52.5%;top:17%;width:clamp(260px,30vw,560px);aspect-ratio:530/695;pointer-events:none}
+
+.glass{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;cursor:pointer;
+  opacity:0;visibility:hidden;pointer-events:none;
+  translate:14vw 6vh;rotate:var(--r);scale:.85;
+  transition:translate .6s ease-in,rotate .6s ease-in,scale .6s ease-in,opacity .5s ease,visibility 0s linear .6s}
+.glass:focus-visible{outline:none}
+.bar-open .glass{opacity:1;visibility:visible;pointer-events:auto;translate:0 0;rotate:0deg;scale:1;
+  transition:translate .9s cubic-bezier(.2,.8,.2,1) var(--d),rotate .9s cubic-bezier(.2,.8,.2,1) var(--d),
+             scale .9s cubic-bezier(.2,.8,.2,1) var(--d),opacity .6s ease var(--d),visibility 0s}
+
+.glass img{display:block;width:100%;height:auto;transition:transform .3s ease,filter .3s ease,opacity .3s ease}
+
+/* hover / focus / selected: glass glows and grows, the rest fade back */
+.glass:hover img,.glass:focus-visible img,.glass.active img{transform:scale(1.06);filter:drop-shadow(0 0 18px rgba(255,244,214,.8)) brightness(1.1)}
+.bar-stage:has(.glass:hover) .glass:not(:hover):not(.active) img,
+.bar-stage:has(.glass.active) .glass:not(.active):not(:hover) img{opacity:.45;filter:brightness(.75)}
+
+/* drink name */
+.glass .name{position:absolute;top:var(--ly,35%);white-space:nowrap;pointer-events:none;
+  font-family:var(--display);color:var(--cream);font-size:clamp(1.1rem,2vw,1.8rem);line-height:1;
+  opacity:0;transition:opacity .3s ease,translate .3s ease}
+.glass[data-side="left"] .name{right:100%;margin-right:.45em;translate:10px 0}
+.glass[data-side="right"] .name{left:100%;margin-left:.45em;translate:-10px 0}
+.glass:hover .name,.glass:focus-visible .name,.glass.active .name{opacity:1;translate:0 0}
+
+/* ticket */
+.ticket{position:absolute;z-index:4;right:6vw;bottom:6vh;width:min(290px,84vw);padding:1.5rem 1rem 1.3rem;
+  background:#efefef;color:#222;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:.95rem;line-height:1.2;
+  box-shadow:0 14px 34px rgba(0,0,0,.4);
+  opacity:0;visibility:hidden;translate:0 40px;rotate:5deg;
+  transition:opacity .4s ease,translate .5s cubic-bezier(.2,.8,.2,1),rotate .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s}
+.ticket.show{opacity:1;visibility:visible;translate:0 0;rotate:0deg;transition-delay:0s}
+.ticket::before,.ticket::after{content:"";position:absolute;left:0;right:0;height:7px;background-repeat:repeat-x;background-size:14px 7px}
+.ticket::before{top:-6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 7L7 0l7 7z' fill='%23efefef'/%3E%3C/svg%3E")}
+.ticket::after{bottom:-6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 0l7 7 7-7z' fill='%23efefef'/%3E%3C/svg%3E")}
+.t-title{font-weight:700;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.9rem}
+.t-row{display:grid;grid-template-columns:1fr 3.2rem 3.2rem;gap:0 .4rem;padding:.28rem 0}
+.t-row span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.t-head{padding-bottom:.4rem;border-bottom:1px dashed #888;margin-bottom:.35rem}
+.t-end{border-top:1px dashed #888;margin-top:.9rem}
+
+@media (max-width:700px){
+  .bar-stage{left:calc(50% - 35vw);top:20%;width:70vw}
+  .ticket{right:auto;left:50%;margin-left:min(-145px,-42vw);bottom:4vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .glass,.glass img,.ticket,#home .dim{transition:none!important}
+}

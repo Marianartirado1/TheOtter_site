@@ -1,0 +1,66 @@
+/* ===== BOOKING: click the guest check -> it grows into a form ===== */
+
+/* the small check on the page becomes clickable */
+#booking .check{pointer-events:auto;cursor:pointer;transition:filter .3s ease}
+#booking .check:hover,#booking .check:focus-visible{filter:drop-shadow(0 0 16px rgba(255,244,214,.8));outline:none}
+#booking.bk-open .check{visibility:hidden}
+#booking.bk-done .check{display:none}
+
+#booking .bk-thanks{align-self:flex-end;margin:3vh 7vw 0 0;font-family:var(--display);font-size:clamp(1.4rem,2.6vw,2.2rem);
+  color:var(--cream);opacity:0;translate:0 12px;transition:opacity .8s ease,translate .8s ease}
+#booking .bk-thanks.show{opacity:1;translate:0 0}
+
+/* overlay */
+.bk-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(8,14,20,.6);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .65s}
+.bk-overlay.open{opacity:1;visibility:visible;transition-delay:0s}
+
+/* the big check (everything is sized in em so it scales as one piece) */
+.bk-card{position:relative;width:26em;font-size:clamp(11px,min(2.15vh,3.3vw),17px);
+  background:#fff;border-radius:.9em .9em .3em .3em;box-shadow:0 30px 70px rgba(0,0,0,.55);
+  color:#1c3c9b;font-family:var(--body);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .9s ease}
+.bk-card.sent{transform:translateY(-120vh) rotate(-10deg)!important;opacity:0;
+  transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .9s ease}
+
+.bk-close{position:absolute;top:-.9em;right:-.9em;z-index:2;width:2.2em;height:2.2em;border:0;border-radius:50%;
+  background:var(--cream);color:var(--brown);font-size:1em;line-height:1;cursor:pointer}
+
+.bk-title{margin:0;padding:.2em .3em 0;text-align:center;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;
+  font-weight:400;font-size:3.1em;line-height:1;letter-spacing:.01em;color:#1c3c9b}
+
+.bk-head{display:grid;grid-template-columns:1.25fr .9fr .8fr 1.25fr 1.4fr;margin:.35em .45em 0;border:1px solid #1c3c9b}
+.bk-head label{display:flex;flex-direction:column;min-width:0;padding:.25em .35em;border-right:1px solid #1c3c9b;
+  font:600 .62em Arial,sans-serif;letter-spacing:.03em}
+.bk-head input{width:100%;min-width:0;border:0;background:none;outline:none;color:#222;
+  font:1.45em/1.5 var(--body);padding:0}
+.bk-head .bk-ref{display:grid;place-items:center;border-right:0;color:#c2272d;font:1.9em var(--body)}
+
+.bk-sub{padding:.55em 0 .35em;text-align:center;font:.62em "Arial Narrow",Arial,sans-serif;letter-spacing:.02em}
+
+.bk-paper{position:relative;margin:0 .45em;
+  background-image:
+    repeating-linear-gradient(to bottom,transparent 0 calc(2em - 1px),#6f82b8 calc(2em - 1px) 2em),
+    linear-gradient(#cfe4d2,#f3f9f2 35%,#f3f9f2 65%,#cfe3d2)}
+.bk-paper::before,.bk-paper::after{content:"";position:absolute;top:0;bottom:0;pointer-events:none}
+.bk-paper::before{left:2.4em;border-left:1px solid #1c3c9b}
+.bk-paper::after{right:2.4em;width:2.6em;border-left:1px solid #1c3c9b;border-right:1px solid #1c3c9b}
+.bk-lines{padding:0 5.4em 0 2.8em}
+.bk-lines input,.bk-lines textarea{display:block;width:100%;border:0;background:none;outline:none;resize:none;
+  color:#222;font:1.05em/2em var(--body);padding:0}
+.bk-lines input{height:2em}
+.bk-lines textarea{height:16em;overflow:auto}
+.bk-lines ::placeholder,.bk-head ::placeholder{color:rgba(34,34,34,.38)}
+
+.bk-save{position:relative;z-index:1;display:block;width:100%;margin-top:.2em;padding:.12em 0;
+  border:0;border-top:1px solid #1c3c9b;border-bottom:1px solid #1c3c9b;background:none;
+  color:#c2272d;font:1.9em var(--display);text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
+.bk-save:hover,.bk-save:focus-visible{text-shadow:0 0 .6em rgba(194,39,45,.35);outline:none}
+.bk-save[disabled]{opacity:.5;cursor:wait}
+.bk-msg{min-height:1.4em;padding:.3em .8em 0 2.8em;color:#c2272d;font:.8em Arial,sans-serif}
+.bk-foot{padding:.1em .5em .8em 2.8em;font:600 .85em Arial,sans-serif;color:#1c3c9b}
+.bk-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .bk-card,.bk-overlay,#booking .bk-thanks{transition:none!important}
+}
