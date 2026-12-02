@@ -29,7 +29,7 @@
   h2{font-family:var(--display);font-weight:400;font-size:clamp(3.5rem,11vw,10rem);line-height:.95}
 
   /* nav */
-  nav{position:fixed;top:0;right:0;z-index:20;display:flex;gap:2rem;padding:1.5rem 7vw;font-size:clamp(.9rem,1.5vw,1.3rem)}
+  nav{position:fixed;top:0;right:0;z-index:20;display:flex;gap:2rem;padding:1.5rem 7vw;font-size:clamp(.9rem,1.5vw,1.3rem);flex-wrap:wrap;justify-content:flex-end}
   nav a{color:var(--brown);text-decoration:none}
   nav a:hover,nav a:focus-visible{text-decoration:underline;outline:none}
   nav.light a{color:var(--cream)}
@@ -85,7 +85,7 @@
   .music[aria-pressed="false"] .off{display:block}
 
   @media (max-width:700px){
-    nav{gap:1rem}
+    nav{gap:.8rem;font-size:.8rem;padding:1rem 5vw}
     #about,#booking{align-items:flex-start}
     .oysters{width:70vw}
   }
@@ -107,6 +107,8 @@
 
 <nav id="nav">
   <a href="#home">HOME</a>
+  <a href="#about">ABOUT US</a>
+  <a href="#menu">MENU</a>
   <a href="#booking">BOOKING</a>
   <a href="#home" id="barLink" aria-expanded="false">BAR</a>
 </nav>
